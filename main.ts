@@ -38,6 +38,12 @@ function main(): void {
   if (LINE !== LINE.trim()) {
     fail("entry line must not start or end with a space");
   }
+  if (LINE.length < 1 || LINE.length > 200) {
+    fail(`entry line is ${LINE.length} chars, outside the 1-200 gate`);
+  }
+  if ((LINE.match(/\./g) ?? []).length !== 1 || !LINE.endsWith(".")) {
+    fail("entry line must be exactly one sentence ending in a period");
+  }
 
   mkdirSync(outDir, { recursive: true });
   // Remove only the known output file, never the output directory.
@@ -60,6 +66,9 @@ function main(): void {
   const lines = written.split("\n");
   if (lines.length !== 2 || lines[1] !== "") {
     fail("entry.txt must be exactly one line with exactly one trailing newline");
+  }
+  if (lines[0].length !== EXPECTED_CHARS) {
+    fail(`entry.txt line is ${lines[0].length} chars, expected ${EXPECTED_CHARS}`);
   }
   console.log(`wrote ${outFile} (${EXPECTED_CHARS} chars, sha256 ${hash})`);
 }
