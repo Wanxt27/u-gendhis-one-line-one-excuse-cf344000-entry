@@ -35,6 +35,9 @@ function main(): void {
   }
   if (LINE.trim().length === 0) fail("entry line is only whitespace");
   if (LINE.includes("\n")) fail("entry line must be a single line");
+  if (LINE !== LINE.trim()) {
+    fail("entry line must not start or end with a space");
+  }
 
   mkdirSync(outDir, { recursive: true });
   // Remove only the known output file, never the output directory.
@@ -54,6 +57,10 @@ function main(): void {
     fail(`entry.txt sha256 ${hash} does not match the pinned value`);
   }
   if (written !== text) fail("entry.txt read-back does not match the line");
+  const lines = written.split("\n");
+  if (lines.length !== 2 || lines[1] !== "") {
+    fail("entry.txt must be exactly one line with exactly one trailing newline");
+  }
   console.log(`wrote ${outFile} (${EXPECTED_CHARS} chars, sha256 ${hash})`);
 }
 
